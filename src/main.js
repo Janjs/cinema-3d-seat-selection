@@ -137,7 +137,9 @@ scene.add(createSteppedFloor(materials.step));
 const screenVideo = document.createElement("video");
 screenVideo.src = "/trailer-imax.mp4";
 screenVideo.muted = true;
+screenVideo.defaultMuted = true;
 screenVideo.playsInline = true;
+screenVideo.autoplay = true;
 screenVideo.preload = "auto";
 screenVideo.loop = true;
 const screenTexture = new THREE.VideoTexture(screenVideo);
@@ -500,19 +502,14 @@ function render() {
 }
 render();
 
-async function loadScreenVideo() {
-  await new Promise((resolve, reject) => {
-    screenVideo.addEventListener("canplay", resolve, { once: true });
-    screenVideo.addEventListener("error", reject, { once: true });
-    screenVideo.load();
-  });
-  screenVideo.currentTime = 0;
-  await screenVideo.play();
+function loadScreenVideo() {
+  screenVideo.load();
+  screenVideo.play().catch(() => {});
 }
 
 async function revealInterface() {
   setLoadProgress(65, "Starting preview");
-  await loadScreenVideo();
+  loadScreenVideo();
   setLoadProgress(78, "Lighting the auditorium");
   await Promise.all([
     renderer.compileAsync(scene, camera),
